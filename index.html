@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mój budżet</title>
+<meta name="description" content="Prywatny budżet miesięczny z wykresami i odczytem płatności z powiadomień.">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161615" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budżet">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="mhead">
+  <button class="icon" data-a="mv" data-d="-1" aria-label="Poprzedni miesiąc">‹</button>
+  <div class="mid"><b id="mon"></b><div class="mu" id="monsub"></div></div>
+  <button class="icon" data-a="mv" data-d="1" aria-label="Następny miesiąc">›</button>
+</div>
+
+<main>
+  <div id="banners"></div>
+
+  <!-- PRZEGLĄD -->
+  <section id="t-home">
+    <div class="card">
+      <div class="big"><div id="bigsvg"></div>
+        <div class="ctr"><span class="mu">zostało</span><b id="left"></b><span class="mu" id="of"></span></div></div>
+      <p style="text-align:center;margin:10px 0 0" id="spent"></p>
+      <p class="mu" style="text-align:center;margin:4px 0 0" id="food"></p>
+      <p class="mu" style="text-align:center;margin:4px 0 0" id="pace"></p>
+    </div>
+
+    <form class="card" id="addf" autocomplete="off">
+      <div class="row">
+        <input id="dd" type="date" aria-label="Data wydatku" class="grow">
+        <select id="cat" aria-label="Kategoria" class="grow"></select>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="amt" type="number" inputmode="decimal" min="0" step="0.01" placeholder="kwota zł" aria-label="Kwota" style="width:120px">
+        <input id="note" type="text" placeholder="Opis" aria-label="Opis" class="grow">
+        <button class="p" type="submit">Dodaj</button>
+      </div>
+    </form>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="card">
+      <h2>Wpisy</h2>
+      <div id="list"></div>
+      <div class="row" style="margin-top:10px"><button class="sm" id="sab" data-a="showall"></button></div>
+    </div>
+  </section>
+
+  <!-- WYKRESY -->
+  <section id="t-charts" hidden>
+    <div class="card">
+      <h2>Wydatki dzień po dniu</h2>
+      <div class="row">
+        <button class="sm" data-a="cmode" data-m="day" id="mday">Dziennie</button>
+        <button class="sm" data-a="cmode" data-m="cum" id="mcum">Narastająco</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div id="linebox"></div>
+      <div id="dayinfo"></div>
+      <div class="ins" id="insights"></div>
+      <p class="mu" style="margin:6px 0 0">Bez pozycji „Odkładane”, bo to przelew na oszczędności, a nie wydatek.</p>
+    </div>
+
+    <div class="card">
+      <h2>Które dni tygodnia są najdroższe</h2>
+      <div class="mu">średnia z dni w tym miesiącu</div>
+      <div id="wk"></div>
+    </div>
+
+    <div class="card">
+      <h2>Kalendarz jedzenia</h2>
+      <div class="mu" id="calhint"></div>
+      <div id="cal"></div>
+      <label class="chk mu" style="margin-top:10px"><input type="checkbox" id="cry" data-c="carry"><span>przenoś niewydane złotówki na kolejne dni</span></label>
+      <p class="mu" id="calsum" style="margin:6px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>Porównanie miesięcy</h2>
+      <div class="mu">wydatki bez odkładanych, ostatnie 6 miesięcy (dotknij słupka, żeby przejść do miesiąca)</div>
+      <div id="cmp"></div>
+    </div>
+  </section>
+
+  <!-- AUTO -->
+  <section id="t-auto" hidden>
+    <div class="card">
+      <h2>Płatność z powiadomienia</h2>
+      <p class="mu" style="margin:0 0 8px">Wklej treść powiadomienia z banku. Aplikacja wyciągnie kwotę i miejsce, dobierze kategorię i dopisze wydatek.</p>
+      <textarea id="ntext" placeholder="np. Płatność kartą 23,50 PLN, BIEDRONKA 1234 KRAKOW. Dostępne: 1 200,00 PLN" aria-label="Treść powiadomienia"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="sm" data-a="npreview">Sprawdź</button>
+        <button class="sm p" data-a="nadd">Dodaj</button>
+      </div>
+      <div id="nres"></div>
+    </div>
+
+    <div class="card">
+      <h2>Do zatwierdzenia <span class="mu" id="icnt"></span></h2>
+      <div id="inbox"></div>
+    </div>
+
+    <div class="card">
+      <label class="chk"><input type="checkbox" id="autoadd" data-c="auto"><span>dodawaj płatności ze znanych sklepów automatycznie</span></label>
+      <p class="mu" style="margin:6px 0 0">Znane sklepy to te z wbudowanej listy oraz te, które już raz przypisałeś do kategorii. Pozostałe czekają tu na zatwierdzenie.</p>
+    </div>
+
+    <div class="card">
+      <h2>Zapamiętane sklepy</h2>
+      <div id="rules"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="rk" type="text" placeholder="nazwa sklepu, np. kebab" aria-label="Nazwa sklepu" class="grow">
+        <select id="rc" aria-label="Kategoria"></select>
+        <button class="sm" data-a="addrule">Dodaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dziennik</h2>
+      <div id="log"></div>
+    </div>
+
+    <details class="card">
+      <summary>Jak podłączyć automatyczne dodawanie</summary>
+      <div id="howto" style="margin-top:8px;font-size:.9rem"></div>
+    </details>
+  </section>
+
+  <!-- WIĘCEJ -->
+  <section id="t-more" hidden>
+    <div class="card">
+      <h2>Cele oszczędzania</h2>
+      <p class="mu" id="gsave" style="margin:0"></p>
+      <div id="glist"></div>
+      <div class="row" style="margin-top:8px">
+        <input id="gn" type="text" placeholder="Cel, np. kurtka" aria-label="Nazwa celu" class="grow">
+        <input id="gt" type="number" inputmode="decimal" placeholder="kwota zł" aria-label="Kwota celu" style="width:110px">
+        <button class="sm p" data-a="addgoal">Dodaj</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Limity miesięczne</h2>
+      <div id="lim"></div>
+      <p class="mu" id="limsum" style="margin:8px 0 0"></p>
+      <div class="row" style="margin-top:10px">
+        <span>Dzienny limit na jedzenie</span>
+        <input id="daily" type="number" inputmode="decimal" min="0" style="width:90px" data-c="daily" aria-label="Dzienny limit na jedzenie">
+        <span class="mu">zł</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Kopia zapasowa</h2>
+      <p class="mu" style="margin:0 0 8px">Dane są tylko w tym telefonie. Zrób kopię od czasu do czasu, bo wyczyszczenie danych przeglądarki je usunie.</p>
+      <div class="row">
+        <button class="sm p" data-a="expjson">Pobierz kopię (JSON)</button>
+        <button class="sm" data-a="expcsv">Pobierz CSV</button>
+        <button class="sm" data-a="impfile">Wczytaj plik</button>
+      </div>
+      <input type="file" id="file" accept=".json,.csv,text/csv,application/json,text/plain" hidden>
+      <p class="mu" id="bkinfo" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>Instalacja</h2>
+      <div id="inst"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="nav" aria-label="Nawigacja"></nav>
+<div id="toast" hidden></div>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
